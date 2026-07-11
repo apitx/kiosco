@@ -32,9 +32,9 @@
 <body>
     <!-- Slideshow de fondo con mejora de errores -->
     <div class="bg-slideshow" aria-hidden="true">
-        <div class="bg-slide active" style="background-image: url('assets/images/1.png');"></div>
-        <div class="bg-slide" style="background-image: url('assets/images/2.png');"></div>
-        <div class="bg-slide" style="background-image: url('assets/images/3.png');"></div>
+        <div class="bg-slide active" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+        <div class="bg-slide" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+        <div class="bg-slide" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
         <div class="bg-overlay"></div>
         <!-- Imagen de respaldo en caso de error -->
         <div class="bg-fallback" style="display: none;"></div>
@@ -66,8 +66,7 @@
         <!-- Login Card -->
         <section id="loginCard" class="glass-card" aria-label="Formulario de acceso a pedidos">
             <div class="profile-image-container">
-                <img src="assets/images/4.png" alt="Avatar de perfil" class="profile-image" 
-                     onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23667eea%22/%3E%3Ctext x=%2250%22 y=%2265%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2240%22%3E🛒%3C/text%3E%3C/svg%3E';">
+                <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2750%27 fill=%27%23667eea%27/%3E%3Ctext x=%2750%27 y=%2765%27 text-anchor=%27middle%27 fill=%27white%27 font-size=%2740%27%3E🛒%3C/text%3E%3C/svg%3E" alt="Avatar de perfil" class="profile-image">
             </div>
             
             <div class="carousel-indicators" aria-label="Indicadores de imágenes">
@@ -84,6 +83,7 @@
                 <span class="input-icon" aria-hidden="true">📞</span>
                 <input type="tel" id="phoneInput" placeholder="Número de teléfono" aria-label="Número de teléfono" autocomplete="tel">
             </div>
+
 
             <button id="viewOrdersBtn" class="premium-btn" aria-label="Ver mis pedidos">
                 <span>Ver mis pedidos</span>

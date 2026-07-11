@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Seed Productos — Kiosco</title>
+    <style>
+        body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; padding: 1rem; }
+        button { background: #667eea; color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+        button:disabled { background: #aaa; cursor: not-allowed; }
+        pre { background: #f4f4f4; padding: 1rem; border-radius: 8px; overflow: auto; max-height: 400px; font-size: 0.8rem; }
+        .warn { background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h2>🌱 Seed de Productos — Kiosco</h2>
+    <div class="warn">⚠️ <strong>Usa esta página solo una vez.</strong> Insertará categorías y productos nuevos en Supabase. Si ya existen categorías/productos similares, puede haber duplicados. Elimina este archivo después de usarlo.</div>
+    <button id="seedBtn">Insertar Productos y Categorías</button>
+    <pre id="log">Esperando...</pre>
+
+<script type="module">
+import { initDB, addProduct, addCategory, getCategories, getProducts } from './js/database.js';
+
+const log = document.getElementById('log');
+const btn = document.getElementById('seedBtn');
+
+function write(msg) {
+    log.textContent += msg + '\n';
+    log.scrollTop = log.scrollHeight;
+}
+
+// Imágenes: URLs de Wikimedia Commons (dominio público) y placeholders confiables
+const NEW_DATA = [
+    // Categorías nuevas
+    { type: 'category', name: 'Snacks' },
+    { type: 'category', name: 'Lácteos' },
+    { type: 'category', name: 'Panadería' },
+    { type: 'category', name: 'Higiene' },
+    { type: 'category', name: 'Cigarros' },
+
+    // ===== BEBIDAS =====
+    { type: 'product', name: 'Inca Kola 500ml',   price: 3.00, stock: 25, category: 'Bebidas',  image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Inca_Kola_bottles.jpg/320px-Inca_Kola_bottles.jpg' },
+    { type: 'product', name: 'Agua San Luis 625ml',price: 1.50, stock: 40, category: 'Bebidas',  image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Bottle_of_water.jpg/200px-Bottle_of_water.jpg' },
+    { type: 'product', name: 'Gatorade Azul 500ml',price: 4.00, stock: 15, category: 'Bebidas',  image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Gatorade_Glacier_Cherry.jpg/200px-Gatorade_Glacier_Cherry.jpg' },
+    { type: 'product', name: 'Powerade 500ml',    price: 3.50, stock: 18, category: 'Bebidas',  image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Powerade_Mountain_Berry_Blast.jpg/200px-Powerade_Mountain_Berry_Blast.jpg' },
+    { type: 'product', name: 'Juice Durazno 300ml',price: 2.50, stock: 20, category: 'Bebidas',  image: '' },
+
+    // ===== SNACKS =====
+    { type: 'product', name: 'Papas Lays Clásico', price: 2.50, stock: 30, category: 'Snacks',   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Lays_Clasico.jpg/200px-Lays_Clasico.jpg' },
+    { type: 'product', name: 'Doritos Nacho',      price: 3.00, stock: 25, category: 'Snacks',   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Doritos_Nacho_Cheese.jpg/200px-Doritos_Nacho_Cheese.jpg' },
+    { type: 'product', name: 'Chizitos',           price: 1.50, stock: 35, category: 'Snacks',   image: '' },
+    { type: 'product', name: 'Galleta Oreo',       price: 2.00, stock: 40, category: 'Snacks',   image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Oreo_Cookies.jpg/200px-Oreo_Cookies.jpg' },
+    { type: 'product', name: 'Chocolate Sublime',  price: 2.50, stock: 28, category: 'Snacks',   image: '' },
+    { type: 'product', name: 'Galleta Casino',     price: 1.50, stock: 50, category: 'Snacks',   image: '' },
+    { type: 'product', name: 'Maní con Pasas',     price: 2.00, stock: 20, category: 'Snacks',   image: '' },
+
+    // ===== LÁCTEOS =====
+    { type: 'product', name: 'Leche Gloria 1L',    price: 5.50, stock: 20, category: 'Lácteos',  image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Milk_glass.jpg/200px-Milk_glass.jpg' },
+    { type: 'product', name: 'Yogur Gloria 500g',  price: 4.50, stock: 15, category: 'Lácteos',  image: '' },
+    { type: 'product', name: 'Queso Fresco 250g',  price: 6.00, stock: 10, category: 'Lácteos',  image: '' },
+    { type: 'product', name: 'Mantequilla Laive',  price: 5.00, stock: 12, category: 'Lácteos',  image: '' },
+
+    // ===== PANADERÍA =====
+    { type: 'product', name: 'Pan Francés (unid)', price: 0.20, stock: 100, category: 'Panadería', image: '' },
+    { type: 'product', name: 'Pan de Molde 500g',  price: 5.50, stock: 15,  category: 'Panadería', image: '' },
+    { type: 'product', name: 'Panetón Todinno',    price: 12.00, stock: 8,  category: 'Panadería', image: '' },
+    { type: 'product', name: 'Tostadas x6',        price: 3.00, stock: 20,  category: 'Panadería', image: '' },
+
+    // ===== HIGIENE =====
+    { type: 'product', name: 'Jabón Camay',        price: 3.00, stock: 20, category: 'Higiene',  image: '' },
+    { type: 'product', name: 'Shampoo H&S 180ml',  price: 8.00, stock: 12, category: 'Higiene',  image: '' },
+    { type: 'product', name: 'Papel Higiénico x4', price: 6.00, stock: 15, category: 'Higiene',  image: '' },
+    { type: 'product', name: 'Detergente Ariel 500g',price: 7.00,stock: 10, category: 'Higiene', image: '' },
+
+    // ===== CIGARROS =====
+    { type: 'product', name: 'Hamilton Box 20',    price: 12.00, stock: 15, category: 'Cigarros', image: '' },
+    { type: 'product', name: 'Lucky Strike 20',    price: 14.00, stock: 10, category: 'Cigarros', image: '' },
+];
+
+btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    log.textContent = '';
+    write('⏳ Inicializando BD...');
+
+    try {
+        await initDB();
+        const existingCats = await (await import('./js/database.js')).getCategories();
+        const existingProds = (await (await import('./js/database.js')).getProducts()).map(p => p.name.toLowerCase());
+
+        write(`✅ BD lista. Categorías existentes: ${existingCats.join(', ')}`);
+        write(`📦 Productos existentes: ${existingProds.length}`);
+        write('');
+
+        let catOk = 0, catSkip = 0, prodOk = 0, prodSkip = 0;
+
+        for (const item of NEW_DATA) {
+            if (item.type === 'category') {
+                if (existingCats.map(c => c.toLowerCase()).includes(item.name.toLowerCase())) {
+                    write(`  ⏭ Categoría ya existe: ${item.name}`);
+                    catSkip++;
+                } else {
+                    const r = await (await import('./js/database.js')).addCategory(item.name);
+                    if (r) { write(`  ✅ Categoría creada: ${item.name}`); catOk++; }
+                    else   { write(`  ❌ Error creando categoría: ${item.name}`); }
+                }
+            } else {
+                if (existingProds.includes(item.name.toLowerCase())) {
+                    write(`  ⏭ Producto ya existe: ${item.name}`);
+                    prodSkip++;
+                } else {
+                    const r = await (await import('./js/database.js')).addProduct(item);
+                    if (r) { write(`  ✅ Producto creado: ${item.name} (${item.category}) S/ ${item.price}`); prodOk++; }
+                    else   { write(`  ❌ Error creando: ${item.name}`); }
+                    await new Promise(res => setTimeout(res, 150)); // rate limit
+                }
+            }
+        }
+
+        write('');
+        write(`🎉 LISTO — Categorías: ${catOk} nuevas, ${catSkip} existentes | Productos: ${prodOk} nuevos, ${prodSkip} existentes`);
+        write('');
+        write('✅ Puedes cerrar esta página y eliminar seed-products.html del servidor.');
+        btn.textContent = '✅ Completado';
+    } catch (e) {
+        write('❌ Error: ' + e.message);
+        console.error(e);
+        btn.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

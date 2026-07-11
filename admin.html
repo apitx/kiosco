@@ -97,7 +97,7 @@
         <button class="menu-item active" data-section="dashboard">📊 Dashboard</button>
         <button class="menu-item" data-section="products">📦 Productos</button>
         <button class="menu-item" data-section="categories">📂 Categorías</button>
-        <button class="menu-item" data-section="orders">📋 Pedidos</button>
+        <button class="menu-item" data-section="orders" style="position:relative;">📋 Pedidos<span id="pendingOrdersBadge" style="display:none;position:absolute;top:-6px;right:-6px;background:#e74c3c;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;font-weight:700;align-items:center;justify-content:center;"></span></button>
         <button class="menu-item" data-section="customers">👥 Clientes</button>
         <button class="menu-item" data-section="reports">📈 Reportes</button>
         <button class="menu-item" data-section="audit">🔍 Auditoría</button>
@@ -322,8 +322,17 @@
                     <select id="productCategory" required aria-label="Categoría"></select>
                 </div>
                 <div class="form-group">
-                    <label>URL de imagen (opcional)</label>
-                    <input type="text" id="productImage" placeholder="assets/images/producto.png" aria-label="URL de imagen">
+                    <label>Imagen del producto (opcional)</label>
+                    <div id="imageUploadArea" style="border:2px dashed #c4b5fd;border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:#faf5ff;" onclick="document.getElementById('productImageFile').click()">
+                        <img id="imagePreview" src="" alt="Preview" style="display:none;max-height:120px;max-width:100%;border-radius:8px;margin-bottom:0.5rem;object-fit:contain;">
+                        <div id="imageUploadPlaceholder">
+                            <div style="font-size:2rem;">🖼️</div>
+                            <div style="font-size:0.82rem;color:#7c3aed;font-weight:500;margin-top:0.25rem;">Toca para subir imagen</div>
+                            <div style="font-size:0.72rem;color:#9ca3af;margin-top:0.15rem;">JPG, PNG, WebP — máx 2 MB</div>
+                        </div>
+                        <input type="file" id="productImageFile" accept="image/*" style="display:none;" aria-label="Subir imagen del producto">
+                    </div>
+                    <input type="hidden" id="productImage">
                 </div>
                 <div class="form-buttons">
                     <button type="submit" class="btn-primary">Guardar</button>

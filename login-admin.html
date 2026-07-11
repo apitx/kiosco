@@ -32,9 +32,9 @@
 <body>
     <!-- Slideshow de fondo -->
     <div class="slideshow-container" aria-hidden="true">
-        <div class="slide active" style="background-image: url('assets/images/1.png');"></div>
-        <div class="slide" style="background-image: url('assets/images/2.png');"></div>
-        <div class="slide" style="background-image: url('assets/images/3.png');"></div>
+        <div class="slide active" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+        <div class="slide" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+        <div class="slide" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
         <div class="overlay"></div>
         <div class="slideshow-fallback" style="display: none;"></div>
     </div>
@@ -176,10 +176,10 @@
             }
 
             // ========== CREDENCIALES ==========
-            const ADMIN_CREDENTIALS = {
-                phone: "914491874",
-                password: "123456"
-            };
+            const ADMIN_CREDENTIALS = [
+                { phone: "914491874",  password: "123456" },
+                { phone: "964105921",  password: "123456" }
+            ];
 
             // ========== CORRECCIÓN: NO REDIRIGIR AUTOMÁTICAMENTE ==========
             // ELIMINADA la redirección automática que causaba el problema
@@ -233,7 +233,8 @@
                 loginBtn.disabled = true;
 
                 setTimeout(() => {
-                    if (phone === ADMIN_CREDENTIALS.phone && password === ADMIN_CREDENTIALS.password) {
+                    const isValid = ADMIN_CREDENTIALS.some(c => c.phone === phone && c.password === password);
+                    if (isValid) {
                         sessionStorage.setItem('adminLogged', 'true');
                         sessionStorage.setItem('adminPhone', phone);
                         sessionStorage.setItem('adminLoginTime', Date.now());

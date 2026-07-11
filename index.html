@@ -234,9 +234,45 @@
                 <span class="close-modal close-payment" aria-label="Cerrar formulario de pago">&times;</span>
             </div>
             <div class="payment-form">
-                <input type="text" id="customerName" placeholder="Nombre completo *" aria-label="Nombre completo" required>
-                <input type="tel" id="customerPhone" placeholder="Teléfono *" aria-label="Número de teléfono" required>
-                <input type="text" id="deliveryAddress" placeholder="Dirección de entrega *" aria-label="Dirección de entrega" required>
+                <div class="form-field">
+                    <input type="text" id="customerName"
+                           placeholder="Nombre completo *"
+                           aria-label="Nombre completo"
+                           minlength="3" maxlength="60"
+                           autocomplete="name" required>
+                    <small class="field-hint">Mínimo 3 caracteres</small>
+                </div>
+                <div class="form-field">
+                    <input type="tel" id="customerPhone"
+                           placeholder="Celular (9 dígitos) *"
+                           aria-label="Número de celular"
+                           maxlength="9" inputmode="numeric"
+                           pattern="[0-9]{9}" autocomplete="tel" required>
+                    <small class="field-hint">Solo números · Ej: 987654321</small>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="customerDni"
+                           placeholder="DNI (opcional)"
+                           aria-label="Número de DNI"
+                           maxlength="8" inputmode="numeric"
+                           pattern="[0-9]{8}">
+                    <small class="field-hint">8 dígitos — útil para boleta</small>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="deliveryAddress"
+                           placeholder="Dirección de entrega *"
+                           aria-label="Dirección de entrega"
+                           minlength="5" maxlength="120"
+                           autocomplete="street-address" required>
+                    <small class="field-hint">Calle, número, distrito</small>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="deliveryReference"
+                           placeholder="Referencia (opcional)"
+                           aria-label="Referencia de dirección"
+                           maxlength="80">
+                    <small class="field-hint">Ej: frente al parque, 2do piso</small>
+                </div>
                 <select id="paymentMethod" aria-label="Método de pago">
                     <option value="yape">📱 Yape</option>
                     <option value="plin">📱 Plin</option>
@@ -244,7 +280,21 @@
                     <option value="efectivo">💵 Efectivo contra entrega</option>
                 </select>
                 <div id="paymentInfo" class="payment-info" role="status" aria-live="polite">📱 Yape al número <strong>+51 914 491 874</strong></div>
-                <button id="confirmPaymentBtn" class="confirm-btn" aria-label="Confirmar pedido">✅ Confirmar pedido</button>
+                <div id="voucherUploadSection" class="form-field" style="display:none;">
+                    <label for="voucherImage" style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:0.3rem;">📸 Adjuntar comprobante de pago</label>
+                    <input type="file" id="voucherImage" accept="image/*"
+                           style="display:none;">
+                    <div id="voucherDropArea"
+                         style="border:2px dashed #ccc;border-radius:10px;padding:1rem;text-align:center;cursor:pointer;transition:border-color 0.2s;"
+                         onclick="document.getElementById('voucherImage').click()">
+                        <span id="voucherPreviewWrap">
+                            <span style="font-size:1.8rem;">📷</span><br>
+                            <small style="color:#888;">Toca para subir foto del Yape/Plin</small>
+                        </span>
+                    </div>
+                    <small class="field-hint">JPG o PNG · máx. 2 MB</small>
+                </div>
+                <button id="confirmPaymentBtn" class="confirm-btn" aria-label="Confirmar pedido">✅ Confirmar Pedido</button>
             </div>
         </div>
     </div>
