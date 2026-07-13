@@ -68,5 +68,16 @@ export const supabase = {
         });
         if (!res.ok) throw await res.json();
         return true;
+    },
+
+    // RPC — llama una función de la base de datos (ej: verify_admin_login)
+    async rpc(fnName, params = {}) {
+        const res = await fetch(`${this.url}/rest/v1/rpc/${fnName}`, {
+            method: 'POST',
+            headers: this.headers(),
+            body: JSON.stringify(params)
+        });
+        if (!res.ok) throw await res.json();
+        return res.json();
     }
 };

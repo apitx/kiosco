@@ -186,11 +186,8 @@
                 setTimeout(() => toast.classList.remove('show'), 3000);
             }
 
-            // ========== CREDENCIALES ==========
-            const ADMIN_CREDENTIALS = [
-                { phone: "914491874",  password: "123456" },
-                { phone: "964105921",  password: "123456" }
-            ];
+            // Las credenciales ahora viven en Supabase (tabla `admins`, hasheadas),
+            // se validan desde la Edge Function admin-login, no aquí.
 
             // ========== CORRECCIÓN: NO REDIRIGIR AUTOMÁTICAMENTE ==========
             // ELIMINADA la redirección automática que causaba el problema
@@ -208,7 +205,7 @@
             const errorMsg = document.getElementById('loginError');
             let isLoading = false;
 
-            function handleLogin() {
+            async function handleLogin() {
                 if (isLoading) return;
                 
                 const phone = phoneInput ? phoneInput.value.trim() : '';
@@ -243,33 +240,61 @@
                 loginBtn.innerHTML = '<span class="loading-spinner"></span> Verificando...';
                 loginBtn.disabled = true;
 
-                setTimeout(() => {
-                    const isValid = ADMIN_CREDENTIALS.some(c => c.phone === phone && c.password === password);
-                    if (isValid) {
-                        sessionStorage.setItem('adminLogged', 'true');
-                        sessionStorage.setItem('adminPhone', phone);
-                        sessionStorage.setItem('adminLoginTime', Date.now());
-                        
-                        showToast('✅ Acceso concedido, redirigiendo...');
-                        
-                        setTimeout(() => {
-                            window.location.href = 'admin.html';
-                        }, 500);
-                    } else {
-                        errorMsg.style.display = 'block';
-                        if (phoneInput) phoneInput.value = '';
-                        if (passwordInput) passwordInput.value = '';
-                        phoneInput?.focus();
-                        
-                        setTimeout(() => {
-                            if (errorMsg) errorMsg.style.display = 'none';
-                        }, 3000);
-                        
-                        loginBtn.innerHTML = originalText;
-                        loginBtn.disabled = false;
-                        isLoading = false;
-                    }
-                }, 800);
+                let isValid = false;
+                let adminName = '';
+                try {
+                    // SHA-256 nativo del navegador, no necesita ninguna librería
+                    const encoded = new TextEncoder().encode(password);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
+                    const hashHex = Array.from(new Uint8Array(hashBuffer))
+                        .map(b => b.toString(16).padStart(2, '0')).join('');
+
+                    const resp = await fetch('https://bkxreeveveazzmpxamtc.supabase.co/rest/v1/rpc/verify_admin_login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': 'sb_publishable_ytZ42rK9Rr0RGTNkNYCQ8Q_eaMXc51C',
+                            'Authorization': 'Bearer sb_publishable_ytZ42rK9Rr0RGTNkNYCQ8Q_eaMXc51C'
+                        },
+                        body: JSON.stringify({ p_phone: phone, p_password_hash: hashHex })
+                    });
+                    const result = await resp.json();
+                    isValid = typeof result === 'string' && result.length > 0;
+                    adminName = isValid ? result : '';
+                } catch (err) {
+                    console.error('Error verificando login:', err);
+                    showToast('❌ Error de conexión, intenta de nuevo', true);
+                    loginBtn.innerHTML = originalText;
+                    loginBtn.disabled = false;
+                    isLoading = false;
+                    return;
+                }
+
+                if (isValid) {
+                    sessionStorage.setItem('adminLogged', 'true');
+                    sessionStorage.setItem('adminPhone', phone);
+                    sessionStorage.setItem('adminName', adminName);
+                    sessionStorage.setItem('adminLoginTime', Date.now());
+                    
+                    showToast('✅ Acceso concedido, redirigiendo...');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 500);
+                } else {
+                    errorMsg.style.display = 'block';
+                    if (phoneInput) phoneInput.value = '';
+                    if (passwordInput) passwordInput.value = '';
+                    phoneInput?.focus();
+                    
+                    setTimeout(() => {
+                        if (errorMsg) errorMsg.style.display = 'none';
+                    }, 3000);
+                    
+                    loginBtn.innerHTML = originalText;
+                    loginBtn.disabled = false;
+                    isLoading = false;
+                }
             }
 
             if (loginBtn) {

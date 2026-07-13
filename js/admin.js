@@ -12,6 +12,7 @@ import {
     getAverageTicket, getTopCustomers, getRevenueComparison,
     getSalesInRange, getSalesByProductInRange
 } from './database.js';
+import { supabase } from './supabase.js';
 
 // ========== VARIABLES GLOBALES ==========
 let weeklySalesChart = null;
@@ -66,7 +67,7 @@ function formatDate(order) {
     if (!raw) return '—';
     const d = new Date(raw);
     if (isNaN(d)) return '—';
-    return d.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+    return d.toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Lima' });
 }
 
 // calcula el tiempo relativo tipo "hace 2 horas"
@@ -336,7 +337,7 @@ document.querySelectorAll('.menu-item').forEach(btn => {
         if (section === 'orders') await renderOrders();
         if (section === 'customers') await renderCustomers();
         if (section === 'audit') await renderAudit();
-        if (section === 'settings') await loadSettings();
+        if (section === 'settings') { await loadSettings(); await loadAdminsList(); }
     });
 });
 
@@ -908,7 +909,7 @@ window.generateReceipt = async function(id) {
     const settings = window._kioscoSettings || {};
     const storeName = settings.storeName || 'Kiosco';
     const currency  = settings.currency  || 'S/';
-    const now = new Date().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+    const now = new Date().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Lima' });
 
     const itemsRows = (order.items || []).map(i =>
         `<tr><td>${escapeHtml(i.name)}</td><td style="text-align:center;">${i.quantity}</td><td style="text-align:right;">${currency} ${(i.price * i.quantity).toFixed(2)}</td></tr>`
@@ -1177,7 +1178,7 @@ async function exportReportToExcel(type) {
     }
     const XLSX = window.XLSX;
     const wb = XLSX.utils.book_new();
-    const dateStr = new Date().toLocaleDateString('es-PE');
+    const dateStr = new Date().toLocaleDateString('es-PE', { timeZone: 'America/Lima' });
 
     if (type === 'daily' || type === 'all') {
         const daily = await getDailySales(30);
@@ -1237,7 +1238,7 @@ async function exportReportToExcel(type) {
     if (type === 'all') {
         const orders = await getOrders();
         const data = [['ID', 'Cliente', 'Teléfono', 'Dirección', 'Total (S/)', 'Estado', 'Fecha'],
-            ...orders.map(o => [o.id, o.customer_name, o.customer_phone, o.address, Number(o.total), getStatusText(o.status), new Date(o.created_at).toLocaleString('es-PE')])];
+            ...orders.map(o => [o.id, o.customer_name, o.customer_phone, o.address, Number(o.total), getStatusText(o.status), new Date(o.created_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })])];
         const ws = XLSX.utils.aoa_to_sheet(data);
         ws['!cols'] = [{ wch: 6 }, { wch: 22 }, { wch: 14 }, { wch: 30 }, { wch: 12 }, { wch: 16 }, { wch: 18 }];
         XLSX.utils.book_append_sheet(wb, ws, 'Todos los Pedidos');
@@ -1393,7 +1394,7 @@ async function renderAudit() {
                     <strong style="color:${meta.color};font-size:0.85rem;">${meta.label}</strong><br>
                     <span style="font-size:0.82rem;color:var(--text-secondary,#555);">${escapeHtml(log.details)}</span>
                 </div>
-                <small style="color:#888;white-space:nowrap;font-size:0.75rem;">${log.created_at ? new Date(log.created_at).toLocaleString('es-PE', { dateStyle:'short', timeStyle:'short' }) : '—'}</small>
+                <small style="color:#888;white-space:nowrap;font-size:0.75rem;">${log.created_at ? new Date(log.created_at).toLocaleString('es-PE', { dateStyle:'short', timeStyle:'short', timeZone: 'America/Lima' }) : '—'}</small>
             </div>`;
         }).join('');
     } catch (error) {
@@ -1473,6 +1474,80 @@ document.getElementById('resetSettingsBtn')?.addEventListener('click', () => {
             showToast('Error al restablecer configuración', true);
         }
     });
+});
+
+// ========== ADMINISTRADORES ==========
+async function loadAdminsList() {
+    const container = document.getElementById('adminsList');
+    if (!container) return;
+    try {
+        const admins = await supabase.get('admins', '?select=id,name,phone&order=id.asc');
+        container.innerHTML = admins.length ? admins.map(a => `
+            <div class="admin-row" style="display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0.8rem;border-radius:0.7rem;background:rgba(102,126,234,0.06);margin-bottom:0.5rem;">
+                <span style="flex:1;font-weight:600;">${escapeHtml(a.name || 'Sin nombre')}</span>
+                <span style="color:#888;font-size:0.85rem;">${escapeHtml(a.phone)}</span>
+                <button class="delete-admin-btn" data-id="${a.id}" title="Eliminar" style="background:none;border:none;cursor:pointer;font-size:1rem;">🗑️</button>
+            </div>
+        `).join('') : '<p style="color:#888;font-size:0.9rem;">Aún no hay administradores registrados</p>';
+
+        container.querySelectorAll('.delete-admin-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                showConfirm('Eliminar Administrador', '¿Quitarle el acceso a este administrador?', async () => {
+                    try {
+                        await supabase.delete('admins', `?id=eq.${btn.dataset.id}`);
+                        showToast('✅ Administrador eliminado');
+                        await loadAdminsList();
+                    } catch (error) {
+                        console.error('Error eliminando administrador:', error);
+                        showToast('Error al eliminar administrador', true);
+                    }
+                });
+            });
+        });
+    } catch (error) {
+        console.error('Error cargando administradores:', error);
+        container.innerHTML = '<p style="color:#e74c3c;">Error al cargar administradores</p>';
+    }
+}
+
+document.getElementById('addAdminBtn')?.addEventListener('click', async () => {
+    const name     = document.getElementById('newAdminName')?.value.trim() || '';
+    const phone    = document.getElementById('newAdminPhone')?.value.trim() || '';
+    const password = document.getElementById('newAdminPassword')?.value || '';
+
+    if (!name) { showToast('⚠️ Ingresa el nombre', true); return; }
+    if (!/^\d{9}$/.test(phone)) { showToast('⚠️ El teléfono debe tener 9 dígitos', true); return; }
+    if (!/^\d{6}$/.test(password)) { showToast('⚠️ La contraseña debe tener 6 dígitos', true); return; }
+
+    const btn = document.getElementById('addAdminBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Registrando...';
+
+    try {
+        // Mismo hash SHA-256 que usa el login, calculado en el navegador
+        const encoded = new TextEncoder().encode(password);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
+        const hashHex = Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, '0')).join('');
+
+        await supabase.post('admins', { name, phone, password_hash: hashHex });
+
+        document.getElementById('newAdminName').value = '';
+        document.getElementById('newAdminPhone').value = '';
+        document.getElementById('newAdminPassword').value = '';
+
+        showToast('✅ Administrador registrado');
+        await loadAdminsList();
+    } catch (error) {
+        console.error('Error registrando administrador:', error);
+        const msg = error?.message?.includes('duplicate') || error?.code === '23505'
+            ? 'Ese teléfono ya está registrado'
+            : 'Error al registrar administrador';
+        showToast(msg, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '➕ Registrar Administrador';
+    }
 });
 
 // ========== CERRAR MODALES ==========

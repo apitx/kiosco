@@ -515,11 +515,16 @@ export async function getCustomerOrders(phone) {
 // ============================================================
 // REPORTES
 // ============================================================
+// Fecha (YYYY-MM-DD) en hora de Perú, sin importar la zona horaria del navegador o el servidor
+function peruDateStr(date) {
+    return date.toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
+}
+
 export async function getDailySales(days = 7) {
     try {
         const since = new Date();
         since.setDate(since.getDate() - (days - 1));
-        const sinceStr = since.toISOString().split('T')[0];
+        const sinceStr = peruDateStr(since);
 
         const orders = await supabase.get('orders',
             `?status=eq.delivered&created_at=gte.${sinceStr}&order=created_at.asc`
@@ -529,9 +534,9 @@ export async function getDailySales(days = 7) {
         for (let i = days - 1; i >= 0; i--) {
             const date = new Date();
             date.setDate(date.getDate() - i);
-            const dateStr = date.toISOString().split('T')[0];
+            const dateStr = peruDateStr(date);
             const total = orders
-                .filter(o => o.created_at.split('T')[0] === dateStr)
+                .filter(o => peruDateStr(new Date(o.created_at)) === dateStr)
                 .reduce((s, o) => s + Number(o.total), 0);
             result.push({ date: dateStr, total });
         }
@@ -547,7 +552,7 @@ export async function getMonthlySales() {
         const orders = await supabase.get('orders', '?status=eq.delivered&order=created_at.asc');
         const monthly = {};
         orders.forEach(order => {
-            const month = new Date(order.created_at).toLocaleString('es', { month: 'short', year: 'numeric' });
+            const month = new Date(order.created_at).toLocaleString('es', { month: 'short', year: 'numeric', timeZone: 'America/Lima' });
             monthly[month] = (monthly[month] || 0) + Number(order.total);
         });
         return monthly;
@@ -656,14 +661,14 @@ export async function getTopCustomers(limit = 5) {
 // Comparación de ingresos: hoy vs ayer (para las tarjetas KPI)
 export async function getRevenueComparison() {
     try {
-        const today     = new Date().toISOString().split('T')[0];
-        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+        const today     = peruDateStr(new Date());
+        const yesterday = peruDateStr(new Date(Date.now() - 86400000));
         const orders = await supabase.get('orders',
             `?status=eq.delivered&created_at=gte.${yesterday}&select=total,created_at`
         );
         let todayTotal = 0, yesterdayTotal = 0;
         orders.forEach(o => {
-            const d = o.created_at.split('T')[0];
+            const d = peruDateStr(new Date(o.created_at));
             if (d === today) todayTotal += Number(o.total);
             else if (d === yesterday) yesterdayTotal += Number(o.total);
         });
@@ -682,7 +687,7 @@ export async function getSalesInRange(startDate, endDate) {
     try {
         const end = new Date(endDate);
         end.setDate(end.getDate() + 1); // inclusivo: hasta el final del día seleccionado
-        const endStr = end.toISOString().split('T')[0];
+        const endStr = peruDateStr(end);
         return await supabase.get('orders',
             `?status=eq.delivered&created_at=gte.${startDate}&created_at=lt.${endStr}&order=created_at.asc`
         );

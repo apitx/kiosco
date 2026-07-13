@@ -39,7 +39,7 @@
             <div class="logo-icon"><img src="assets/logo-icon.svg" alt="Kiosko"></div>
             <div class="logo-text">
                 <h1 id="storeNameDisplay">Kiosco</h1>
-                <p>Panel de Administración</p>
+                <p id="adminSessionLabel">Panel de Administración</p>
             </div>
         </div>
         <div class="header-actions">
@@ -354,6 +354,32 @@
                     <button id="resetSettingsBtn" class="btn-secondary" aria-label="Restablecer configuración">Restablecer</button>
                 </div>
             </div>
+
+            <div class="settings-form" style="margin-top:1.5rem;">
+                <h3 style="margin-bottom:1rem;">👤 Administradores</h3>
+                <div id="adminsList" class="admins-list" style="margin-bottom:1.2rem;"></div>
+
+                <h4 style="margin-bottom:0.8rem;font-size:0.95rem;">Registrar nuevo administrador</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" id="newAdminName" placeholder="Nombre completo" aria-label="Nombre del nuevo administrador">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" id="newAdminPhone" placeholder="9 dígitos" maxlength="9" aria-label="Teléfono del nuevo administrador">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Contraseña (6 dígitos)</label>
+                        <input type="password" id="newAdminPassword" placeholder="123456" maxlength="6" aria-label="Contraseña del nuevo administrador">
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button id="addAdminBtn" class="btn-primary" aria-label="Registrar administrador">➕ Registrar Administrador</button>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -506,6 +532,12 @@
             }
             
             console.log('✅ Sesión de administrador válida');
+
+            const adminName = sessionStorage.getItem('adminName');
+            const sessionLabel = document.getElementById('adminSessionLabel');
+            if (sessionLabel && adminName) {
+                sessionLabel.textContent = `👋 Hola, ${adminName}`;
+            }
         })();
     </script>
 

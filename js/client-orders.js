@@ -108,7 +108,7 @@ async function renderOrders(phone) {
                 </div>
                 <div class="order-items">${(o.items || []).map(item => `${item.name} x${item.quantity}`).join(' • ')}</div>
                 <div class="order-total">Total: S/ ${Number(o.total).toFixed(2)}</div>
-                <div class="order-date">📅 ${new Date(o.created_at || o.date).toLocaleString()}</div>
+                <div class="order-date">📅 ${new Date(o.created_at || o.date).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</div>
             </div>
         `).join('');
 
