@@ -25,7 +25,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js')
+                navigator.serviceWorker.register('./service-worker.js')
                     .then(reg => console.log('✅ Service Worker registrado:', reg.scope))
                     .catch(err => console.log('❌ Error registrando Service Worker:', err));
             });
@@ -36,7 +36,7 @@
     <!-- Header -->
     <header class="admin-header">
         <div class="logo-area">
-            <div class="logo-icon">🛒</div>
+            <div class="logo-icon"><img src="assets/logo-icon.svg" alt="Kiosko"></div>
             <div class="logo-text">
                 <h1 id="storeNameDisplay">Kiosco</h1>
                 <p>Panel de Administración</p>
@@ -97,7 +97,7 @@
         <button class="menu-item active" data-section="dashboard">📊 Dashboard</button>
         <button class="menu-item" data-section="products">📦 Productos</button>
         <button class="menu-item" data-section="categories">📂 Categorías</button>
-        <button class="menu-item" data-section="orders">📋 Pedidos</button>
+        <button class="menu-item" data-section="orders" style="position:relative;">📋 Pedidos<span id="pendingOrdersBadge" style="display:none;position:absolute;top:-6px;right:-6px;background:#e74c3c;color:#fff;border-radius:50%;width:20px;height:20px;font-size:0.7rem;font-weight:700;align-items:center;justify-content:center;"></span></button>
         <button class="menu-item" data-section="customers">👥 Clientes</button>
         <button class="menu-item" data-section="reports">📈 Reportes</button>
         <button class="menu-item" data-section="audit">🔍 Auditoría</button>
@@ -108,14 +108,60 @@
     <main class="admin-main">
         <!-- DASHBOARD SECTION -->
         <div id="dashboardSection" class="admin-section active" aria-label="Panel de control">
+            <div class="dashboard-kpi-row">
+                <div class="kpi-card">
+                    <p class="kpi-label">💰 Ingresos de hoy</p>
+                    <h3 id="kpiTodayRevenue">S/ 0.00</h3>
+                    <span id="kpiRevenueChange" class="kpi-change">—</span>
+                </div>
+                <div class="kpi-card">
+                    <p class="kpi-label">🧾 Ticket promedio</p>
+                    <h3 id="kpiAvgTicket">S/ 0.00</h3>
+                    <span class="kpi-sub">por pedido entregado</span>
+                </div>
+                <div class="kpi-card">
+                    <p class="kpi-label">📋 Pedidos activos</p>
+                    <h3 id="kpiActiveOrders">0</h3>
+                    <span class="kpi-sub">sin contar entregados/cancelados</span>
+                </div>
+                <div class="kpi-card">
+                    <p class="kpi-label">⚠️ Stock bajo</p>
+                    <h3 id="kpiLowStock">0</h3>
+                    <span class="kpi-sub">productos con 5 o menos unidades</span>
+                </div>
+            </div>
+
             <div class="dashboard-charts">
-                <div class="chart-card">
-                    <h3>📈 Ventas Últimos 7 Días</h3>
+                <div class="chart-card chart-card-wide">
+                    <div class="chart-card-header">
+                        <h3>📈 Ventas</h3>
+                        <select id="salesChartPeriod" class="filter-select filter-select-sm" aria-label="Período del gráfico de ventas">
+                            <option value="7">Últimos 7 días</option>
+                            <option value="30">Últimos 30 días</option>
+                            <option value="90">Últimos 90 días</option>
+                        </select>
+                    </div>
                     <canvas id="weeklySalesChart"></canvas>
                 </div>
                 <div class="chart-card">
                     <h3>🏆 Productos Más Vendidos</h3>
                     <canvas id="topProductsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>📋 Pedidos por Estado</h3>
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>📂 Ventas por Categoría</h3>
+                    <canvas id="salesByCategoryChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>💳 Métodos de Pago</h3>
+                    <canvas id="paymentMethodChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>⭐ Top Clientes</h3>
+                    <div id="topCustomersList" class="top-customers-list"></div>
                 </div>
             </div>
         </div>
@@ -182,10 +228,12 @@
                 <div class="header-buttons">
                     <button id="exportOrdersBtn" class="btn-secondary" aria-label="Exportar pedidos">📥 Exportar</button>
                     <select id="orderStatusFilter" class="filter-select" aria-label="Filtrar por estado">
+                        <option value="active" selected>📋 Activos (sin entregados/cancelados)</option>
                         <option value="all">Todos los estados</option>
                         <option value="pending">⏳ Pendiente</option>
-                        <option value="confirmed">✅ Confirmado</option>
+                        <option value="confirmed">✅ Pago validado</option>
                         <option value="preparing">🍳 Preparando</option>
+                        <option value="on_the_way">🚗 En camino</option>
                         <option value="delivered">🚚 Entregado</option>
                         <option value="cancelled">❌ Cancelado</option>
                     </select>
@@ -221,14 +269,22 @@
         <div id="reportsSection" class="admin-section" aria-label="Reportes">
             <div class="section-header">
                 <h2>📈 Reportes</h2>
-                <div class="report-filters">
-                    <select id="reportType" class="filter-select" aria-label="Tipo de reporte">
-                        <option value="daily">Ventas Diarias (7 días)</option>
-                        <option value="monthly">Ventas Mensuales</option>
-                        <option value="top">Productos Más Vendidos</option>
-                    </select>
-                    <button id="generateReportBtn" class="btn-primary" aria-label="Generar reporte">Generar Reporte</button>
+            </div>
+            <div class="report-filters report-filters-expanded">
+                <select id="reportType" class="filter-select" aria-label="Tipo de reporte">
+                    <option value="daily">Ventas Diarias (7 días)</option>
+                    <option value="monthly">Ventas Mensuales</option>
+                    <option value="top">Productos Más Vendidos</option>
+                    <option value="category">Ventas por Categoría</option>
+                    <option value="payment">Ventas por Método de Pago</option>
+                    <option value="customers">Top Clientes</option>
+                    <option value="range">Ventas por Rango de Fechas</option>
+                </select>
+                <div id="reportDateRange" class="report-date-range" style="display:none;">
+                    <label>Del <input type="date" id="reportStartDate" aria-label="Fecha inicio"></label>
+                    <label>Al <input type="date" id="reportEndDate" aria-label="Fecha fin"></label>
                 </div>
+                <button id="generateReportBtn" class="btn-primary" aria-label="Generar reporte">Generar Reporte</button>
             </div>
             <div id="reportContent" class="report-content">
                 <div class="skeleton-report"></div>
@@ -286,6 +342,13 @@
                         <input type="number" id="freeShippingMin" step="0.01" value="20" aria-label="Monto mínimo para envío gratis">
                     </div>
                 </div>
+                <div class="form-group">
+                    <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;font-weight:600;">
+                        <input type="checkbox" id="enableCardPayment" style="width:1.2rem;height:1.2rem;cursor:pointer;">
+                        💳 Habilitar pago con tarjeta (Culqi) en la tienda
+                    </label>
+                    <small>Si lo desactivas, la opción de tarjeta no va a aparecer en el checkout de tus clientes.</small>
+                </div>
                 <div class="form-buttons">
                     <button id="saveSettingsBtn" class="btn-primary" aria-label="Guardar configuración">Guardar Configuración</button>
                     <button id="resetSettingsBtn" class="btn-secondary" aria-label="Restablecer configuración">Restablecer</button>
@@ -322,8 +385,17 @@
                     <select id="productCategory" required aria-label="Categoría"></select>
                 </div>
                 <div class="form-group">
-                    <label>URL de imagen (opcional)</label>
-                    <input type="text" id="productImage" placeholder="assets/images/producto.png" aria-label="URL de imagen">
+                    <label>Imagen del producto (opcional)</label>
+                    <div id="imageUploadArea" style="border:2px dashed #c4b5fd;border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:#faf5ff;" onclick="document.getElementById('productImageFile').click()">
+                        <img id="imagePreview" src="" alt="Preview" style="display:none;max-height:120px;max-width:100%;border-radius:8px;margin-bottom:0.5rem;object-fit:contain;">
+                        <div id="imageUploadPlaceholder">
+                            <div style="font-size:2rem;">🖼️</div>
+                            <div style="font-size:0.82rem;color:#7c3aed;font-weight:500;margin-top:0.25rem;">Toca para subir imagen</div>
+                            <div style="font-size:0.72rem;color:#9ca3af;margin-top:0.15rem;">JPG, PNG, WebP — máx 2 MB</div>
+                        </div>
+                        <input type="file" id="productImageFile" accept="image/*" style="display:none;" aria-label="Subir imagen del producto">
+                    </div>
+                    <input type="hidden" id="productImage">
                 </div>
                 <div class="form-buttons">
                     <button type="submit" class="btn-primary">Guardar</button>
@@ -365,8 +437,9 @@
                 <label>Estado del pedido</label>
                 <select id="orderStatus" class="filter-select" aria-label="Estado del pedido">
                     <option value="pending">⏳ Pendiente</option>
-                    <option value="confirmed">✅ Confirmado</option>
+                    <option value="confirmed">✅ Pago validado</option>
                     <option value="preparing">🍳 Preparando</option>
+                    <option value="on_the_way">🚗 En camino</option>
                     <option value="delivered">🚚 Entregado</option>
                     <option value="cancelled">❌ Cancelado</option>
                 </select>

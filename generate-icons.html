@@ -22,6 +22,7 @@
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
+            const s = size / 200;
             
             // Gradiente de fondo
             const gradient = ctx.createLinearGradient(0, 0, size, size);
@@ -33,16 +34,38 @@
             // Borde redondeado
             ctx.globalCompositeOperation = 'destination-in';
             ctx.beginPath();
-            ctx.roundRect(0, 0, size, size, size * 0.2);
+            ctx.roundRect(0, 0, size, size, size * 0.22);
             ctx.fill();
             ctx.globalCompositeOperation = 'source-over';
             
-            // Emoji de carrito
-            ctx.fillStyle = 'white';
-            ctx.font = `bold ${size * 0.5}px "Segoe UI Emoji"`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🛒', size/2, size/2);
+            // Toldo del kiosko (borde festoneado)
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(35 * s, 70 * s);
+            [35, 61, 87, 113, 139].forEach(x => {
+                ctx.arc((x + 13) * s, 70 * s, 13 * s, Math.PI, 0, true);
+            });
+            ctx.lineTo(165 * s, 50 * s);
+            ctx.lineTo(35 * s, 50 * s);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Cuerpo de la tienda
+            ctx.beginPath();
+            ctx.roundRect(50 * s, 76 * s, 100 * s, 64 * s, 8 * s);
+            ctx.fill();
+            
+            // Puerta
+            ctx.fillStyle = '#667eea';
+            ctx.beginPath();
+            ctx.roundRect(86 * s, 104 * s, 28 * s, 36 * s, 4 * s);
+            ctx.fill();
+            
+            // Perilla de puerta
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(106 * s, 122 * s, 2.4 * s, 0, Math.PI * 2);
+            ctx.fill();
             
             return canvas;
         }

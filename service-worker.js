@@ -1,23 +1,23 @@
 // ========== SERVICE WORKER PARA KIOSCO PWA ==========
 const CACHE_NAME = 'kiosco-v1.0.0';
-const OFFLINE_URL = '/offline.html';
+const OFFLINE_URL = './offline.html';
 
 // Recursos estáticos para cachear
 const STATIC_CACHE_URLS = [
-  '/',
-  '/index.html',
-  '/client-orders.html',
-  '/login-admin.html',
-  '/admin.html',
-  '/offline.html',
-  '/css/style.css',
-  '/css/client-orders.css',
-  '/css/login-admin.css',
-  '/css/admin.css',
-  '/js/client.js',
-  '/js/client-orders.js',
-  '/js/admin.js',
-  '/js/database.js',
+  './',
+  './index.html',
+  './client-orders.html',
+  './login-admin.html',
+  './admin.html',
+  './offline.html',
+  './css/style.css',
+  './css/client-orders.css',
+  './css/login-admin.css',
+  './css/admin.css',
+  './js/client.js',
+  './js/client-orders.js',
+  './js/admin.js',
+  './js/database.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap',
   'https://cdn.jsdelivr.net/npm/canvas-confetti@1',
   'https://cdn.jsdelivr.net/npm/chart.js'
@@ -25,8 +25,8 @@ const STATIC_CACHE_URLS = [
 
 // Recursos dinámicos (imágenes, etc.)
 const DYNAMIC_CACHE_URLS = [
-  '/assets/images/',
-  '/assets/icons/'
+  './assets/images/',
+  './assets/icons/'
 ];
 
 // ========== INSTALACIÓN ==========
@@ -139,7 +139,7 @@ self.addEventListener('fetch', event => {
             })
             .catch(() => {
               // Imagen por defecto offline
-              return caches.match('/assets/images/placeholder.png');
+              return caches.match('./assets/images/placeholder.png');
             });
         })
     );
@@ -218,7 +218,7 @@ self.addEventListener('push', event => {
   
   let title = 'Kiosco';
   let body = '¡Novedades en tu tienda favorita!';
-  let icon = '/assets/icons/icon-192x192.png';
+  let icon = './assets/icons/icon-192x192.png';
   
   if (event.data) {
     try {
@@ -235,7 +235,7 @@ self.addEventListener('push', event => {
     self.registration.showNotification(title, {
       body: body,
       icon: icon,
-      badge: '/assets/icons/icon-96x96.png',
+      badge: './assets/icons/icon-96x96.png',
       vibrate: [200, 100, 200],
       actions: [
         { action: 'open', title: 'Abrir' },
@@ -254,12 +254,12 @@ self.addEventListener('notificationclick', event => {
     clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then(windowClients => {
         for (let client of windowClients) {
-          if (client.url === '/' && 'focus' in client) {
+          if (client.url === self.registration.scope && 'focus' in client) {
             return client.focus();
           }
         }
         if (clients.openWindow) {
-          return clients.openWindow('/');
+          return clients.openWindow(self.registration.scope);
         }
       })
   );

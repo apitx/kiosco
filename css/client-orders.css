@@ -105,6 +105,13 @@ body {
     transition: transform 0.3s;
 }
 
+.logo-icon img {
+    width: 1.8rem;
+    height: 1.8rem;
+    display: block;
+    border-radius: 0.45rem;
+}
+
 .logo-icon:hover {
     transform: scale(1.05);
 }
@@ -193,6 +200,27 @@ body {
 .btn-store:hover {
     background: rgba(255, 255, 255, 0.4);
     transform: translateY(-2px);
+}
+
+.install-btn {
+    background: linear-gradient(135deg, #27ae60, #219150);
+    border: none;
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+}
+
+.install-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
 }
 
 /* ========== CONTAINER ========== */
@@ -512,6 +540,7 @@ body {
 .status-pending { background: #f39c12; color: white; }
 .status-confirmed { background: #3498db; color: white; }
 .status-preparing { background: #9b59b6; color: white; }
+.status-on_the_way { background: #e67e22; color: white; }
 .status-delivered { background: #27ae60; color: white; }
 .status-cancelled { background: #e74c3c; color: white; }
 

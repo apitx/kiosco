@@ -22,7 +22,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js')
+                navigator.serviceWorker.register('./service-worker.js')
                     .then(reg => console.log('✅ Service Worker registrado:', reg.scope))
                     .catch(err => console.log('❌ Error registrando Service Worker:', err));
             });
@@ -32,9 +32,15 @@
 <body>
     <!-- Slideshow de fondo -->
     <div class="slideshow-container" aria-hidden="true">
-        <div class="slide active" style="background-image: url('assets/images/1.png');"></div>
-        <div class="slide" style="background-image: url('assets/images/2.png');"></div>
-        <div class="slide" style="background-image: url('assets/images/3.png');"></div>
+        <div class="slide active" data-photo="https://upload.wikimedia.org/wikipedia/commons/3/3a/Mercado_Central%2C_Lima.jpg" style="background: radial-gradient(circle at 20% 20%, #7c8ff0 0%, #667eea 45%, #5a3d8a 100%);">
+            <img src="assets/logo-icon.svg" class="slide-watermark" alt="">
+        </div>
+        <div class="slide" data-photo="https://upload.wikimedia.org/wikipedia/commons/9/9e/Mercado_Surquillo_1_Lima_PE.jpg" style="background: radial-gradient(circle at 80% 30%, #8b5fd9 0%, #764ba2 45%, #4a3470 100%);">
+            <img src="assets/logo-icon.svg" class="slide-watermark slide-watermark-2" alt="">
+        </div>
+        <div class="slide" data-photo="https://upload.wikimedia.org/wikipedia/commons/8/85/Mercado_Manco_C%C3%A1pac_La_Victoria_Lima_PE.jpg" style="background: radial-gradient(circle at 30% 80%, #6f8ff5 0%, #5a6fd8 45%, #3d3d7a 100%);">
+            <img src="assets/logo-icon.svg" class="slide-watermark slide-watermark-3" alt="">
+        </div>
         <div class="overlay"></div>
         <div class="slideshow-fallback" style="display: none;"></div>
     </div>
@@ -42,7 +48,7 @@
     <!-- Navbar -->
     <nav class="navbar" aria-label="Navegación principal">
         <div class="nav-brand">
-            <div class="logo-icon" aria-hidden="true">🛒</div>
+            <div class="logo-icon" aria-hidden="true"><img src="assets/logo-icon.svg" alt=""></div>
             <div class="brand-text">
                 <h1>Kiosco</h1>
                 <p>Panel de Administración</p>
@@ -133,15 +139,20 @@
                 slideInterval = setInterval(nextSlide, 5000);
             }
 
+            // Intenta cargar una foto real de fondo para cada slide.
+            // Si carga bien, la muestra detrás del degradado (con overlay para legibilidad).
+            // Si falla, no pasa nada: se queda con el degradado + logo de marca.
             slides.forEach(slide => {
-                const imgUrl = slide.style.backgroundImage.slice(5, -2);
+                const photoUrl = slide.dataset.photo;
+                if (!photoUrl) return;
                 const img = new Image();
-                img.onload = () => {};
-                img.onerror = () => {
-                    slide.style.backgroundColor = '#667eea';
-                    slide.style.backgroundImage = 'none';
+                img.onload = () => {
+                    slide.style.backgroundImage = `linear-gradient(rgba(30,20,60,0.55), rgba(30,20,60,0.55)), url("${photoUrl}")`;
+                    slide.style.backgroundSize = 'cover';
+                    slide.style.backgroundPosition = 'center';
                 };
-                img.src = imgUrl;
+                img.onerror = () => {}; // se queda con el degradado ya puesto
+                img.src = photoUrl;
             });
 
             if (indicators.length) {
@@ -176,10 +187,10 @@
             }
 
             // ========== CREDENCIALES ==========
-            const ADMIN_CREDENTIALS = {
-                phone: "914491874",
-                password: "123456"
-            };
+            const ADMIN_CREDENTIALS = [
+                { phone: "914491874",  password: "123456" },
+                { phone: "964105921",  password: "123456" }
+            ];
 
             // ========== CORRECCIÓN: NO REDIRIGIR AUTOMÁTICAMENTE ==========
             // ELIMINADA la redirección automática que causaba el problema
@@ -233,7 +244,8 @@
                 loginBtn.disabled = true;
 
                 setTimeout(() => {
-                    if (phone === ADMIN_CREDENTIALS.phone && password === ADMIN_CREDENTIALS.password) {
+                    const isValid = ADMIN_CREDENTIALS.some(c => c.phone === phone && c.password === password);
+                    if (isValid) {
                         sessionStorage.setItem('adminLogged', 'true');
                         sessionStorage.setItem('adminPhone', phone);
                         sessionStorage.setItem('adminLoginTime', Date.now());

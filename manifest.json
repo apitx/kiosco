@@ -2,15 +2,19 @@
   "name": "Kiosco - Tu tienda de confianza",
   "short_name": "Kiosco",
   "description": "Plataforma de ventas con delivery rápido y atención 24/7",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#4F46E5",
   "background_color": "#ffffff",
   "lang": "es",
   "dir": "ltr",
-  "categories": ["shopping", "food", "business"],
+  "categories": [
+    "shopping",
+    "food",
+    "business"
+  ],
   "icons": [
     {
       "src": "assets/icons/icon-72x72.png",
@@ -66,15 +70,25 @@
       "name": "Ver productos",
       "short_name": "Productos",
       "description": "Explorar todos los productos disponibles",
-      "url": "/",
-      "icons": [{ "src": "assets/icons/icon-96x96.png", "sizes": "96x96" }]
+      "url": ".",
+      "icons": [
+        {
+          "src": "assets/icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "Mis pedidos",
       "short_name": "Pedidos",
       "description": "Consultar mis pedidos realizados",
-      "url": "/client-orders.html",
-      "icons": [{ "src": "assets/icons/icon-96x96.png", "sizes": "96x96" }]
+      "url": "./client-orders.html",
+      "icons": [
+        {
+          "src": "assets/icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ],
   "screenshots": [
@@ -87,5 +101,8 @@
   ],
   "prefer_related_applications": false,
   "related_applications": [],
-  "display_override": ["standalone", "browser"]
+  "display_override": [
+    "standalone",
+    "browser"
+  ]
 }

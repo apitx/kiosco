@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Seed Catálogo Peruano — Kiosco</title>
+    <style>
+        body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 1rem; }
+        button { background: #667eea; color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+        button:disabled { background: #aaa; cursor: not-allowed; }
+        pre { background: #f4f4f4; padding: 1rem; border-radius: 8px; overflow: auto; max-height: 420px; font-size: 0.8rem; }
+        .warn { background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h2>🇵🇪 Seed Catálogo Peruano — Kiosco</h2>
+    <div class="warn">⚠️ <strong>Usa esta página solo una vez.</strong> Va a crear ~13 categorías y ~70 productos peruanos (sin imagen — las agregas después desde el panel admin). Elimina este archivo después de usarlo.</div>
+    <button id="seedBtn">Cargar catálogo peruano</button>
+    <pre id="log">Esperando...</pre>
+
+<script type="module">
+import { getCategories, addCategory, addProduct } from './js/database.js';
+
+const log = document.getElementById('log');
+const btn = document.getElementById('seedBtn');
+function write(msg) { log.textContent += msg + '\n'; log.scrollTop = log.scrollHeight; }
+
+const NEW_CATEGORIES = ['Lácteos', 'Panadería', 'Abarrotes', 'Higiene y Aseo', 'Limpieza del Hogar', 'Licores y Cervezas', 'Cigarros'];
+
+const PRODUCTS = [
+    // ===== BEBIDAS (categoría existente) =====
+    { name: 'Inca Kola 500ml',          price: 3.50,  stock: 30, category: 'Bebidas' },
+    { name: 'Inca Kola 1.5L',           price: 7.50,  stock: 20, category: 'Bebidas' },
+    { name: 'Inca Kola Zero 500ml',     price: 3.50,  stock: 15, category: 'Bebidas' },
+    { name: 'Pepsi 500ml',              price: 3.00,  stock: 20, category: 'Bebidas' },
+    { name: 'Guaraná Backus 500ml',     price: 3.00,  stock: 18, category: 'Bebidas' },
+    { name: 'Kola Real 1.5L',           price: 4.50,  stock: 25, category: 'Bebidas' },
+    { name: 'Agua San Luis 625ml',      price: 1.50,  stock: 40, category: 'Bebidas' },
+    { name: 'Agua Cielo con gas 625ml', price: 2.00,  stock: 25, category: 'Bebidas' },
+    { name: 'Gatorade Uva 500ml',       price: 4.00,  stock: 15, category: 'Bebidas' },
+    { name: 'Powerade Mora 500ml',      price: 3.50,  stock: 15, category: 'Bebidas' },
+
+    // ===== JUGOS =====
+    { name: 'Frugos Naranja 300ml',     price: 2.50, stock: 20, category: 'Jugos' },
+    { name: 'Frugos Durazno 300ml',     price: 2.50, stock: 20, category: 'Jugos' },
+    { name: 'Pulp Naranja 1L',          price: 6.00, stock: 12, category: 'Jugos' },
+    { name: 'Watts Piña 296ml',         price: 2.00, stock: 18, category: 'Jugos' },
+    { name: 'Cifrut Naranja 296ml',     price: 2.00, stock: 18, category: 'Jugos' },
+
+    // ===== SNACKS =====
+    { name: 'Papas Lays Clásicas',      price: 2.50, stock: 30, category: 'Snacks' },
+    { name: 'Doritos Nacho',            price: 3.00, stock: 25, category: 'Snacks' },
+    { name: "Piqueo Surtido Inca's",    price: 4.50, stock: 15, category: 'Snacks' },
+    { name: 'Rachitos Limón',           price: 1.50, stock: 30, category: 'Snacks' },
+    { name: 'Chizitos',                 price: 1.50, stock: 35, category: 'Snacks' },
+    { name: 'Cancha Serrana Salada',    price: 2.00, stock: 20, category: 'Snacks' },
+    { name: 'Doraditas',                price: 1.00, stock: 40, category: 'Snacks' },
+
+    // ===== DULCES =====
+    { name: 'Chocolate Sublime',        price: 2.50, stock: 28, category: 'Dulces' },
+    { name: 'Chocman',                  price: 1.50, stock: 30, category: 'Dulces' },
+    { name: 'Galletas Casino',          price: 1.50, stock: 50, category: 'Dulces' },
+    { name: 'Galletas Oreo',            price: 2.00, stock: 40, category: 'Dulces' },
+    { name: 'Caramelos Ambrosoli',      price: 1.00, stock: 45, category: 'Dulces' },
+    { name: 'Chicles Trident',          price: 1.50, stock: 30, category: 'Dulces' },
+
+    // ===== POSTRES =====
+    { name: 'Gelatina Universal',       price: 1.50, stock: 25, category: 'Postres' },
+    { name: 'Manjar Blanco Nestlé',     price: 5.00, stock: 12, category: 'Postres' },
+    { name: "Copa D'Onofrio Chocolate", price: 4.50, stock: 10, category: 'Postres' },
+
+    // ===== COMIDAS RÁPIDAS =====
+    { name: 'Ajinomen Pollo',             price: 2.00, stock: 25, category: 'Comidas Rápidas' },
+    { name: 'Sopa Instantánea Maruchan',  price: 2.50, stock: 20, category: 'Comidas Rápidas' },
+    { name: 'Tallarín Don Vittorio 500g', price: 4.00, stock: 15, category: 'Comidas Rápidas' },
+    { name: 'Puré Instantáneo Maggi',     price: 3.00, stock: 12, category: 'Comidas Rápidas' },
+
+    // ===== LÁCTEOS (nueva) =====
+    { name: 'Leche Gloria Evaporada',   price: 3.50, stock: 30, category: 'Lácteos' },
+    { name: 'Leche Gloria UHT 1L',      price: 5.50, stock: 20, category: 'Lácteos' },
+    { name: 'Yogurt Gloria Fresa 1L',   price: 7.00, stock: 15, category: 'Lácteos' },
+    { name: 'Queso Edam Bonlé 200g',    price: 8.50, stock: 10, category: 'Lácteos' },
+    { name: 'Mantequilla Laive 200g',   price: 6.50, stock: 12, category: 'Lácteos' },
+    { name: 'Manjar Blanco Gloria',     price: 6.00, stock: 10, category: 'Lácteos' },
+
+    // ===== PANADERÍA (nueva) =====
+    { name: 'Pan Francés (unidad)',     price: 0.30,  stock: 100, category: 'Panadería' },
+    { name: 'Pan de Molde Bimbo',       price: 6.50,  stock: 15,  category: 'Panadería' },
+    { name: 'Tostadas Bimbo',           price: 4.50,  stock: 15,  category: 'Panadería' },
+    { name: 'Kekes Bimbo x6',           price: 5.00,  stock: 20,  category: 'Panadería' },
+    { name: "Panetón D'Onofrio 900g",   price: 25.00, stock: 8,   category: 'Panadería' },
+
+    // ===== ABARROTES (nueva) =====
+    { name: 'Arroz Costeño 5kg',        price: 20.00, stock: 15, category: 'Abarrotes' },
+    { name: 'Aceite Primor 1L',         price: 12.00, stock: 15, category: 'Abarrotes' },
+    { name: 'Azúcar Rubia Costeño 1kg', price: 5.00,  stock: 20, category: 'Abarrotes' },
+    { name: 'Fideos Don Vittorio 500g', price: 3.50,  stock: 20, category: 'Abarrotes' },
+    { name: 'Atún Florida 170g',        price: 5.50,  stock: 25, category: 'Abarrotes' },
+    { name: 'Frijol Canario 500g',      price: 6.00,  stock: 15, category: 'Abarrotes' },
+    { name: 'Sal Marina Emsal 1kg',     price: 2.00,  stock: 20, category: 'Abarrotes' },
+    { name: 'Leche Ideal (lata)',       price: 3.80,  stock: 25, category: 'Abarrotes' },
+
+    // ===== HIGIENE Y ASEO (nueva) =====
+    { name: 'Jabón Bolívar',            price: 2.00, stock: 30, category: 'Higiene y Aseo' },
+    { name: 'Shampoo Sedal 340ml',      price: 9.00, stock: 15, category: 'Higiene y Aseo' },
+    { name: 'Papel Higiénico Suave x4', price: 6.50, stock: 20, category: 'Higiene y Aseo' },
+    { name: 'Pasta Dental Colgate 90g', price: 5.50, stock: 20, category: 'Higiene y Aseo' },
+    { name: 'Desodorante Rexona',       price: 8.50, stock: 15, category: 'Higiene y Aseo' },
+
+    // ===== LIMPIEZA DEL HOGAR (nueva) =====
+    { name: 'Detergente Bolívar 700g',  price: 7.50, stock: 15, category: 'Limpieza del Hogar' },
+    { name: 'Lejía Clorox 1L',          price: 4.50, stock: 20, category: 'Limpieza del Hogar' },
+    { name: 'Sapolio Multiuso 900ml',   price: 6.00, stock: 15, category: 'Limpieza del Hogar' },
+    { name: 'Esponja Scotch Brite x3',  price: 4.00, stock: 20, category: 'Limpieza del Hogar' },
+
+    // ===== LICORES Y CERVEZAS (nueva) =====
+    { name: 'Cerveza Cristal 620ml',       price: 8.00,  stock: 24, category: 'Licores y Cervezas' },
+    { name: 'Cerveza Pilsen Callao 620ml', price: 8.00,  stock: 24, category: 'Licores y Cervezas' },
+    { name: 'Cerveza Cusqueña 620ml',      price: 9.00,  stock: 20, category: 'Licores y Cervezas' },
+    { name: 'Pisco Queirolo 750ml',        price: 35.00, stock: 8,  category: 'Licores y Cervezas' },
+    { name: 'Ron Cartavio 750ml',          price: 30.00, stock: 8,  category: 'Licores y Cervezas' },
+
+    // ===== CIGARROS (nueva) =====
+    { name: 'Marlboro Box 20',          price: 15.00, stock: 15, category: 'Cigarros' },
+    { name: 'Hamilton Box 20',          price: 12.00, stock: 15, category: 'Cigarros' },
+];
+
+btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    log.textContent = '';
+    write(`Iniciando carga de ${PRODUCTS.length} productos...`);
+
+    write('\n— Revisando categorías existentes —');
+    await getCategories();
+
+    write('\n— Creando categorías nuevas —');
+    for (const cat of NEW_CATEGORIES) {
+        const created = await addCategory(cat);
+        write(created ? `✅ Categoría creada: ${cat}` : `↷ Ya existía: ${cat}`);
+    }
+
+    write('\n— Creando productos —');
+    let ok = 0, fail = 0;
+    for (const p of PRODUCTS) {
+        const result = await addProduct(p);
+        if (result) { ok++; write(`✅ ${p.name} (${p.category})`); }
+        else { fail++; write(`❌ Falló: ${p.name}`); }
+    }
+
+    write(`\n🎉 Listo. ${ok} productos creados, ${fail} fallaron.`);
+    write('Ya puedes ir al panel admin → Productos, y agregar las imágenes de cada uno.');
+    btn.disabled = false;
+});
+</script>
+</body>
+</html>

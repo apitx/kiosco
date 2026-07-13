@@ -76,6 +76,13 @@ body {
     transition: transform 0.3s;
 }
 
+.logo-icon img {
+    width: 2rem;
+    height: 2rem;
+    display: block;
+    border-radius: 0.5rem;
+}
+
 .logo-icon:hover {
     transform: scale(1.05);
 }
@@ -326,6 +333,145 @@ body {
 .chart-card canvas {
     max-height: 300px;
     width: 100%;
+}
+
+/* ========== DASHBOARD KPI ROW ========== */
+.dashboard-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.kpi-card {
+    background: var(--card-light);
+    border-radius: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+}
+
+.kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    color: var(--text-muted-light);
+    margin-bottom: 0.3rem;
+}
+
+.kpi-card h3 {
+    font-size: 1.6rem;
+    color: var(--text-light);
+    margin-bottom: 0.2rem;
+}
+
+.kpi-change {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted-light);
+}
+
+.kpi-change.kpi-up { color: #27ae60; }
+.kpi-change.kpi-down { color: #e74c3c; }
+
+.kpi-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted-light);
+}
+
+/* ========== DASHBOARD CHARTS: variantes ========== */
+.chart-card-wide {
+    grid-column: span 2;
+}
+
+.chart-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.chart-card-header h3 {
+    margin-bottom: 0;
+}
+
+.filter-select-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+/* ========== TOP CLIENTES ========== */
+.top-customers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.top-customer-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.8rem;
+    background: rgba(102, 126, 234, 0.06);
+}
+
+.top-customer-rank {
+    font-weight: 700;
+    color: var(--primary-start);
+    min-width: 1.8rem;
+}
+
+.top-customer-name {
+    flex: 1;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.top-customer-amount {
+    font-weight: 700;
+    color: #27ae60;
+    font-size: 0.9rem;
+}
+
+/* ========== REPORTES: filtros ampliados ========== */
+.report-filters-expanded {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.report-date-range {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.report-date-range label {
+    font-size: 0.85rem;
+    color: var(--text-muted-light);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.report-date-range input[type="date"] {
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--border-light);
+    background: var(--card-light);
+    color: var(--text-light);
 }
 
 /* ========== COMMON COMPONENTS ========== */
@@ -618,6 +764,7 @@ body {
 .status-pending { background: #f39c12; color: white; }
 .status-confirmed { background: #3498db; color: white; }
 .status-preparing { background: #9b59b6; color: white; }
+.status-on_the_way { background: #e67e22; color: white; }
 .status-delivered { background: #27ae60; color: white; }
 .status-cancelled { background: #e74c3c; color: white; }
 
@@ -873,6 +1020,7 @@ body.dark-mode .admin-header,
 body.dark-mode .admin-menu,
 body.dark-mode .stat-card,
 body.dark-mode .chart-card,
+body.dark-mode .kpi-card,
 body.dark-mode .table-container,
 body.dark-mode .category-card,
 body.dark-mode .order-card,
@@ -889,6 +1037,8 @@ body.dark-mode .stat-info h3,
 body.dark-mode .section-header h2,
 body.dark-mode .data-table th,
 body.dark-mode .chart-card h3,
+body.dark-mode .kpi-card h3,
+body.dark-mode .top-customer-name,
 body.dark-mode .modal-header h3,
 body.dark-mode .form-group label {
     color: var(--text-dark);
@@ -947,10 +1097,19 @@ body.dark-mode .skeleton-report {
         gap: 1rem;
         padding: 0 1rem 1rem;
     }
+
+    .dashboard-kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
     
     .dashboard-charts {
         grid-template-columns: 1fr;
         gap: 1rem;
+    }
+
+    .chart-card-wide {
+        grid-column: span 1;
     }
 }
 
@@ -962,6 +1121,10 @@ body.dark-mode .skeleton-report {
     }
     
     .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-kpi-row {
         grid-template-columns: 1fr;
     }
     

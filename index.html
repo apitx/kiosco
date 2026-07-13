@@ -11,41 +11,44 @@
     <title>Kiosco - Tu tienda de confianza</title>
 
     <!-- PWA Manifest (opcional para pruebas locales) -->
-    <!-- <link rel="manifest" href="manifest.json"> -->
+    <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Librerías externas -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
 
-    <!-- Service Worker Registration (comentado para pruebas locales sin servidor HTTPS) -->
-    <!--
+    <!-- Service Worker Registration -->
     <script>
-        if ('serviceWorker' in navigator && window.location.protocol === 'http:') {
+        if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js')
+                navigator.serviceWorker.register('./service-worker.js')
                     .then(reg => console.log('✅ Service Worker registrado:', reg.scope))
                     .catch(err => console.log('❌ Error registrando Service Worker:', err));
             });
         }
     </script>
-    -->
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar" aria-label="Navegación principal">
         <div class="nav-container">
             <div class="nav-brand">
-                <div class="logo-icon" aria-hidden="true">🛒</div>
+                <div class="logo-icon" aria-hidden="true"><img src="assets/logo-icon.svg" alt=""></div>
                 <div class="brand-text">
                     <h1 id="storeName">Kiosco</h1>
                     <p>Tu tienda de confianza</p>
                 </div>
             </div>
             <div class="nav-actions">
+                <button id="installAppBtn" class="nav-btn install-btn" style="display:none;" aria-label="Instalar aplicación">
+                    📲 Instalar App
+                </button>
                 <div class="theme-toggle" id="themeToggle" role="button" tabindex="0" aria-label="Cambiar tema oscuro/claro">
                     <span class="theme-icon light" aria-hidden="true">☀️</span>
                     <div class="toggle-switch"></div>
@@ -147,25 +150,27 @@
     <!-- Main Content -->
     <main class="main-content">
         <aside class="sidebar" aria-label="Barra lateral de categorías">
-            <div class="categories-card">
-                <div class="categories-header">
-                    <h2 class="categories-title">
-                        <span aria-hidden="true">📂</span> Categorías
-                    </h2>
-                    <button id="resetCategoryBtn" class="reset-cat-btn" aria-label="Mostrar todas las categorías">↺</button>
+            <div class="sidebar-sticky-wrap">
+                <div class="categories-card">
+                    <div class="categories-header">
+                        <h2 class="categories-title">
+                            <span aria-hidden="true">📂</span> Categorías
+                        </h2>
+                        <button id="resetCategoryBtn" class="reset-cat-btn" aria-label="Mostrar todas las categorías">↺</button>
+                    </div>
+                    <div id="categoriesList" class="categories-list" role="list" aria-label="Lista de categorías">
+                        <div class="skeleton-category" aria-hidden="true"></div>
+                        <div class="skeleton-category" aria-hidden="true"></div>
+                        <div class="skeleton-category" aria-hidden="true"></div>
+                    </div>
                 </div>
-                <div id="categoriesList" class="categories-list" role="list" aria-label="Lista de categorías">
-                    <div class="skeleton-category" aria-hidden="true"></div>
-                    <div class="skeleton-category" aria-hidden="true"></div>
-                    <div class="skeleton-category" aria-hidden="true"></div>
+                
+                <div class="promo-banner" aria-label="Ofertas especiales">
+                    <div class="promo-icon" aria-hidden="true">🎉</div>
+                    <h4>¡Ofertas Especiales!</h4>
+                    <p>Lleva 3 productos y obtén 10% de descuento</p>
+                    <div class="promo-code">Código: <span>KIOSCO10</span></div>
                 </div>
-            </div>
-            
-            <div class="promo-banner" aria-label="Ofertas especiales">
-                <div class="promo-icon" aria-hidden="true">🎉</div>
-                <h4>¡Ofertas Especiales!</h4>
-                <p>Lleva 3 productos y obtén 10% de descuento</p>
-                <div class="promo-code">Código: <span>KIOSCO10</span></div>
             </div>
         </aside>
 
@@ -217,8 +222,16 @@
                 <span class="close-modal close-cart" aria-label="Cerrar carrito">&times;</span>
             </div>
             <div id="cartItemsList" class="cart-items-list" role="list" aria-label="Productos en el carrito"></div>
+            <div class="discount-code-row" style="display:flex;gap:0.5rem;padding:0 0 0.8rem;">
+                <input type="text" id="discountCodeInput" placeholder="Código de descuento"
+                       aria-label="Código de descuento" maxlength="20"
+                       style="flex:1;padding:0.6rem 0.8rem;border-radius:0.7rem;border:1px solid rgba(0,0,0,0.15);text-transform:uppercase;">
+                <button id="applyDiscountBtn" type="button" class="location-btn" style="white-space:nowrap;margin:0;">Aplicar</button>
+            </div>
+            <small id="discountFeedback" class="field-hint" style="display:block;margin:-0.5rem 0 0.5rem;"></small>
             <div class="cart-summary">
                 <div class="cart-row">Subtotal: <span id="cartSubtotal">S/ 0.00</span></div>
+                <div id="cartDiscountRow" class="cart-row" style="display:none;color:#27ae60;">🎉 Descuento: <span id="cartDiscount">S/ 0.00</span></div>
                 <div class="cart-row">Envío: <span id="cartDelivery">S/ 0.00</span></div>
                 <div class="cart-row total">Total: <span id="cartTotal">S/ 0.00</span></div>
             </div>
@@ -227,6 +240,34 @@
     </div>
 
     <!-- Payment Modal -->
+    <div id="fakeCardModal" class="modal" role="dialog" aria-modal="true" aria-label="Pago con tarjeta" hidden>
+        <div class="modal-content" style="max-width:380px;">
+            <div class="modal-header">
+                <h3>💳 Pago con tarjeta</h3>
+                <span class="close-modal close-fakecard" aria-label="Cerrar">&times;</span>
+            </div>
+            <div class="payment-form">
+                <div class="form-field">
+                    <input type="text" id="fakeCardNumber" placeholder="Número de tarjeta" maxlength="19" inputmode="numeric" autocomplete="cc-number" aria-label="Número de tarjeta">
+                </div>
+                <div style="display:flex;gap:0.6rem;">
+                    <div class="form-field" style="flex:1;">
+                        <input type="text" id="fakeCardExpiry" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp" aria-label="Vencimiento">
+                    </div>
+                    <div class="form-field" style="flex:1;">
+                        <input type="text" id="fakeCardCvv" placeholder="CVV" maxlength="3" inputmode="numeric" autocomplete="cc-csc" aria-label="CVV">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="fakeCardName" placeholder="Nombre en la tarjeta" autocomplete="cc-name" aria-label="Nombre en la tarjeta">
+                </div>
+                <div id="fakeCardTotal" style="text-align:center;font-weight:700;font-size:1.15rem;margin:0.3rem 0 0.6rem;color:#4c3bb1;"></div>
+                <button id="fakeCardPayBtn" class="confirm-btn">🔒 Pagar de forma segura</button>
+                <p style="text-align:center;font-size:0.7rem;color:#999;margin-top:0.6rem;">Procesado mediante Culqi</p>
+            </div>
+        </div>
+    </div>
+
     <div id="paymentModal" class="modal" role="dialog" aria-modal="true" aria-label="Datos de pago" hidden>
         <div class="modal-content">
             <div class="modal-header">
@@ -234,17 +275,74 @@
                 <span class="close-modal close-payment" aria-label="Cerrar formulario de pago">&times;</span>
             </div>
             <div class="payment-form">
-                <input type="text" id="customerName" placeholder="Nombre completo *" aria-label="Nombre completo" required>
-                <input type="tel" id="customerPhone" placeholder="Teléfono *" aria-label="Número de teléfono" required>
-                <input type="text" id="deliveryAddress" placeholder="Dirección de entrega *" aria-label="Dirección de entrega" required>
+                <div class="form-field">
+                    <input type="text" id="customerName"
+                           placeholder="Nombre completo *"
+                           aria-label="Nombre completo"
+                           minlength="3" maxlength="60"
+                           autocomplete="name" required>
+                    <small class="field-hint">Mínimo 3 caracteres</small>
+                </div>
+                <div class="form-field">
+                    <input type="tel" id="customerPhone"
+                           placeholder="Celular (9 dígitos) *"
+                           aria-label="Número de celular"
+                           maxlength="9" inputmode="numeric"
+                           pattern="[0-9]{9}" autocomplete="tel" required>
+                    <small class="field-hint">Solo números · Ej: 987654321</small>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="customerDni"
+                           placeholder="DNI (opcional)"
+                           aria-label="Número de DNI"
+                           maxlength="8" inputmode="numeric"
+                           pattern="[0-9]{8}">
+                    <small class="field-hint">8 dígitos — útil para boleta</small>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="deliveryAddress"
+                           placeholder="Dirección de entrega *"
+                           aria-label="Dirección de entrega"
+                           minlength="5" maxlength="120"
+                           autocomplete="street-address" required>
+                    <small class="field-hint">Calle, número, distrito</small>
+                </div>
+                <div class="form-field">
+                    <input type="text" id="deliveryReference"
+                           placeholder="Referencia (opcional)"
+                           aria-label="Referencia de dirección"
+                           maxlength="80">
+                    <small class="field-hint">Ej: frente al parque, 2do piso</small>
+                </div>
+                <div class="form-field">
+                    <label for="deliveryMap" style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:0.4rem;">📍 Marca tu ubicación exacta (opcional)</label>
+                    <button type="button" id="useMyLocationBtn" class="location-btn">📍 Usar mi ubicación actual</button>
+                    <div id="deliveryMap" class="delivery-map" role="application" aria-label="Mapa para seleccionar ubicación de entrega"></div>
+                    <small class="field-hint">Toca el mapa o arrastra el pin para ajustar el punto exacto de entrega</small>
+                </div>
                 <select id="paymentMethod" aria-label="Método de pago">
                     <option value="yape">📱 Yape</option>
                     <option value="plin">📱 Plin</option>
                     <option value="transferencia">🏦 Transferencia</option>
                     <option value="efectivo">💵 Efectivo contra entrega</option>
+                    <option value="culqi">💳 Tarjeta (débito/crédito)</option>
                 </select>
                 <div id="paymentInfo" class="payment-info" role="status" aria-live="polite">📱 Yape al número <strong>+51 914 491 874</strong></div>
-                <button id="confirmPaymentBtn" class="confirm-btn" aria-label="Confirmar pedido">✅ Confirmar pedido</button>
+                <div id="voucherUploadSection" class="form-field" style="display:none;">
+                    <label for="voucherImage" style="font-size:0.85rem;font-weight:600;display:block;margin-bottom:0.3rem;">📸 Adjuntar comprobante de pago</label>
+                    <input type="file" id="voucherImage" accept="image/*"
+                           style="display:none;">
+                    <div id="voucherDropArea"
+                         style="border:2px dashed #ccc;border-radius:10px;padding:1rem;text-align:center;cursor:pointer;transition:border-color 0.2s;"
+                         onclick="document.getElementById('voucherImage').click()">
+                        <span id="voucherPreviewWrap">
+                            <span style="font-size:1.8rem;">📷</span><br>
+                            <small style="color:#888;">Toca para subir foto del Yape/Plin</small>
+                        </span>
+                    </div>
+                    <small class="field-hint">JPG o PNG · máx. 2 MB</small>
+                </div>
+                <button id="confirmPaymentBtn" class="confirm-btn" aria-label="Confirmar pedido">✅ Confirmar Pedido</button>
             </div>
         </div>
     </div>
@@ -253,6 +351,7 @@
 
     <!-- Script principal modular -->
     <script type="module" src="js/client.js"></script>
+    <script src="js/pwa.js"></script>
     
     <!-- Script para redirigir al login de admin (CORREGIDO) -->
     <script type="module">
